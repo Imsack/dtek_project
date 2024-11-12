@@ -17,24 +17,27 @@ struct player
 struct wall
 {
 	float x1, z1, x2, z2;
-	uint8_t color;
+	float t;
+	unsigned char color;
 };
 
 struct column
 {
-	float half_height;
+	float column_height;
 	int min_y;
 	int max_y;
 	int texture_offset;
 };
 
-struct wall walls[2] = { { -0.5f, 1.0f, 0.5f, 2.0f, 16 }, { -1.0f, 3.0f, 1.0f, 2.0f, 32 } };
+struct wall walls[2] = { { -0.5f, 1.0f, 0.5f, 2.0f, 1.0f, 16 }, { -1.0f, 3.0f, 1.0f, 2.0f, 1.0f, 32 } };
 
-void render(uint8_t* vga_buffer, struct player player)
+unsigned char texture[32] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31 };
+
+void render(unsigned char* vga_buffer, struct player player)
 {
-	for (uint32_t i = 0; i < WIDTH * HEIGHT; ++i)
+	for (unsigned int i = 0; i < WIDTH * HEIGHT; ++i)
 	{
-		vga_buffer[i] = 0; // clear screen
+		vga_buffer[i] = 100; // clear screen
 	}
 
 
@@ -46,7 +49,7 @@ void render(uint8_t* vga_buffer, struct player player)
 
 	const float z_near = 0.1f;
 
-	for (uint32_t i = 0; i < 2; ++i)
+	for (unsigned int i = 0; i < 2; ++i)
 	{
 		struct wall wall = walls[i];
 
@@ -78,8 +81,7 @@ void render(uint8_t* vga_buffer, struct player player)
 				clipped_x1 = x1 + t * (x2 - x1);
 				clipped_z1 = z_near;
 			}
-
-			if (z2 < z_near) // clip (x2, z2)
+			else if (z2 < z_near) // clip (x2, z2)
 			{
 				float t = (z_near - z1) / (z2 - z1);
 
@@ -91,52 +93,85 @@ void render(uint8_t* vga_buffer, struct player player)
 			int screen_x1 = (clipped_x1 / clipped_z1) * (WIDTH / 2) + (WIDTH / 2);
 			int screen_x2 = (clipped_x2 / clipped_z2) * (WIDTH / 2) + (WIDTH / 2);
 
+			int column_height1 = HEIGHT / clipped_z1;
+			int column_height2 = HEIGHT / clipped_z2;
+
 			if (screen_x1 <= screen_x2)
 			{
-				float r = clipped_x1 / clipped_z1;
-
-				float wall_width = sqrtf((x2 - x1) * (x2 - x1) + (z2 - z1) * (z2 - z1));
-
+				float dy = (float)(column_height2 - column_height1) / (screen_x2 - screen_x1);
 
 				int min_x = screen_x1 < 0 ? 0 : screen_x1;
 				int max_x = screen_x2 >= WIDTH ? WIDTH - 1 : screen_x2;
 
 
+				float column_height = column_height1 + dy * (min_x - screen_x1);
+
 				for (int x = min_x; x < max_x; ++x)
 				{
-					float denominator = (0.0f - r) * (z1 - z2) - (0.0f - 1.0f) * (x1 - x2);
-
-					float t = ((0.0f - x1) * (z1 - z2) - (0.0f - z1) * (x1 - x2)) / denominator;
-					float u = ((0.0f - r) * (0.0f - z1) - (0.0f - 1.0f) * (0.0f - x1)) / denominator;
-
-
-					float px = t * r;
-					float py = t;
-
-					float half_height = (HEIGHT / 2) / py;
-
-					int min_y = HEIGHT / 2 - half_height;
-					int max_y = HEIGHT / 2 + half_height;
-
-
-					if (half_height > wall_data[x].half_height)
+					if (column_height > wall_data[x].column_height)
 					{
-						wall_data[x].half_height = half_height;
+						int min_y = (HEIGHT / 2) - column_height * 0.5f;
+						int max_y = (HEIGHT / 2) + column_height * 0.5f;
+
+						wall_data[x].column_height = column_height;
 						wall_data[x].min_y = min_y;
 						wall_data[x].max_y = max_y;
-
-						min_y = min_y < 0 ? 0 : min_y;
-						max_y = max_y >= HEIGHT ? HEIGHT - 1 : max_y;
-
-						for (int y = min_y; y < max_y; ++y)
-						{
-							vga_buffer[y * WIDTH + x] = wall.color;
-						}
+						wall_data[x].texture_offset = 0;
 					}
 
-
-					r += 1.0f / WIDTH;
+					column_height += dy;
 				}
+			}
+		}
+	}
+
+	for (int x = 0; x < WIDTH; ++x)
+	{
+		float column_height = wall_data[x].column_height;
+
+		if (column_height != 0.0f)
+		{
+			int min_y = wall_data[x].min_y;
+			int max_y = wall_data[x].max_y;
+
+			int start_y = min_y < 0 ? 0 : min_y;
+			int end_y = max_y >= HEIGHT ? HEIGHT - 1 : max_y;
+
+
+			unsigned char* screen_ptr = vga_buffer + (start_y * WIDTH + x);
+
+			unsigned int texture_offset = wall_data[x].texture_offset;
+
+
+			unsigned int texture_delta = (32 << 16) / (max_y - min_y);
+
+			unsigned int i = (start_y - min_y) * texture_delta + texture_offset;
+
+			unsigned int start_address = (unsigned int)vga_buffer + x;
+
+			for(; (unsigned int)screen_ptr < start_address + (end_y - (end_y - start_y) % 4) * WIDTH;)
+			{
+				*screen_ptr = texture[i >> 16];
+				i += texture_delta;
+
+				*(screen_ptr + WIDTH) = texture[i >> 16];
+				i += texture_delta;
+
+				*(screen_ptr + WIDTH * 2) = texture[i >> 16];
+				i += texture_delta;
+
+				*(screen_ptr + WIDTH * 3) = texture[i >> 16];
+				i += texture_delta;
+
+				screen_ptr += WIDTH * 4;
+			}
+
+			for(; (unsigned int)screen_ptr < start_address + end_y * WIDTH;)
+			{
+				*screen_ptr = texture[i >> 16];
+				i += texture_delta;
+
+				screen_ptr += WIDTH;
 			}
 		}
 	}
