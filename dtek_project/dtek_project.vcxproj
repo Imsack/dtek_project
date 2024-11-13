@@ -135,6 +135,11 @@
     <ClInclude Include="CL_collision.h" />
     <ClInclude Include="PlayerMovement.h" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="engine.h" />
+    <ClInclude Include="fixed_point.h" />
+    <ClInclude Include="texture_data.h" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
