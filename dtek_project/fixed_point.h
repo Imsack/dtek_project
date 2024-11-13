@@ -2,7 +2,7 @@
 
 typedef long long fixed;
 
-#define FRACTIONAL_BITS 16
+#define FRACTIONAL_BITS 20
 
 inline fixed i_to_fx(long long i)
 {
@@ -31,7 +31,7 @@ inline fixed fx_int(fixed a)
 
 inline fixed fx_frac(fixed a)
 {
-	return a & 0xFFFF;
+	return a & ((1 << FRACTIONAL_BITS) - 1);
 }
 
 inline long long fx_to_i(fixed a)
@@ -41,5 +41,5 @@ inline long long fx_to_i(fixed a)
 
 inline float fx_to_f(fixed a)
 {
-	return a / (float)(1 << 16);
+	return a / (float)(1 << FRACTIONAL_BITS);
 }
