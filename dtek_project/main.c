@@ -2,7 +2,7 @@
 #define _UNICODE
 #include <windows.h>
 #include <stdbool.h>
-#include "palette.h"
+#include "texture_data.h"
 #include "engine.h"
 
 static bool quit = false;
