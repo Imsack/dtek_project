@@ -127,7 +127,13 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CL_collision.c" />
     <ClCompile Include="main.c" />
+    <ClCompile Include="PlayerMovement.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CL_collision.h" />
+    <ClInclude Include="PlayerMovement.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine.h" />

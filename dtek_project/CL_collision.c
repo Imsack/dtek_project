@@ -1,0 +1,43 @@
+#include "CL_collision.h"
+#include <math.h>
+
+// Function to calculate the dot product of two vectors
+float dot(float ax, float az, float bx, float bz) {
+    return ax * bx + az * bz;
+}
+
+// Function to check if a point (px, pz) intersects with a wall (x1, z1) to (x2, z2)
+struct CollisionResult lineCircleIntersect(float cx, float cz, float radius, struct Wall wall) {
+    struct CollisionResult result = { false, 0.0f, 0.0f };
+
+    // Vector for the wall (start to end)
+    float wx = wall.x2 - wall.x1;
+    float wz = wall.z2 - wall.z1;
+
+    // Vector from the circle center to the wall start
+    float dx = cx - wall.x1;
+    float dz = cz - wall.z1;
+
+    // Project the vector from circle to wall onto the wall's direction
+    float proj = dot(dx, dz, wx, wz) / dot(wx, wz, wx, wz);
+
+    // Find the closest point on the wall
+    float closestX = wall.x1 + proj * wx;
+    float closestZ = wall.z1 + proj * wz;
+
+    // Check if the closest point on the wall is within the wall segment (between start and end points)
+    if (proj < 0.0f || proj > 1.0f) {
+        return result; // The closest point is outside the wall segment
+    }
+
+    // Calculate the distance from the circle center to the closest point
+    float dist = sqrtf((cx - closestX) * (cx - closestX) + (cz - closestZ) * (cz - closestZ));
+
+    if (dist <= radius) {
+        result.collided = true;
+        result.nearestX = closestX;
+        result.nearestZ = closestZ;
+    }
+
+    return result;
+}
