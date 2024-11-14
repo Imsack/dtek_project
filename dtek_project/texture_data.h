@@ -1,5 +1,4 @@
 #pragma once
-#include <stdint.h>
 
 #define TEXTURE_WIDTH 8
 
@@ -23,6 +22,30 @@ unsigned int palette[256] = {
         0x00000b,0xff9f43,0xffe74b,0xff7bff,0xff00ff,0xcf00cf,0x9f009b,0x6f006b,0xa76b6b
 };
 
-unsigned char texture[64] = { 
-    0, 30, 0, 30, 0, 30, 0, 30, 30, 0, 30, 0, 30, 0, 30, 0, 0, 30, 0, 30, 0, 30, 0, 30, 30, 0, 30, 0, 30, 0, 30, 0, 0, 30, 0, 30, 0, 30, 0, 30, 30, 0, 30, 0, 30, 0, 30, 0, 0, 30, 0, 30, 0, 30, 0, 30, 30, 0, 30, 0, 30, 0, 30, 0
+#define G1 105 // brown 1
+#define G2 107 // brown 2
+#define G3 109 // brown 3
+
+#define R1 35
+#define R2 38
+#define R3 41
+
+unsigned char texture[TEXTURE_WIDTH * TEXTURE_WIDTH * 2] = { 
+    R2, R1, R3, R2, R2, R3, R2, R1,
+    R2, R1, R3, R3, R3, R3, R2, R1,
+    R2, R2, R3, R2, R1, R3, R2, R1,
+    R3, R3, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R2,
+    R2, R1, R3, R2, R1, R3, R3, R3,
+    R2, R1, R3, R2, R1, R3, R2, R1,
+
+    G2, G3, G2, G3, G3, G3, G2, G3,
+    G3, G3, G2, G3, G1, G3, G2, G3,
+    G1, G3, G2, G3, G1, G3, G3, G3,
+    G1, G3, G3, G3, G1, G3, G1, G3,
+    G1, G3, G1, G3, G3, G3, G1, G3,
+    G3, G3, G1, G3, G2, G3, G1, G3,
+    G2, G3, G1, G3, G2, G3, G3, G3,
+    G2, G3, G3, G3, G2, G3, G2, G3
 };

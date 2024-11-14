@@ -1,10 +1,10 @@
 #pragma once
 
-typedef long long fixed;
+typedef int fixed;
 
 #define FRACTIONAL_BITS 20
 
-inline fixed i_to_fx(long long i)
+inline fixed i_to_fx(int i)
 {
 	return i << FRACTIONAL_BITS;
 }
@@ -16,7 +16,7 @@ inline fixed f_to_fx(float f)
 
 inline fixed fx_mul(fixed a, fixed b)
 {
-	return (a * b) >> FRACTIONAL_BITS;
+	return ((long long)a * b) >> FRACTIONAL_BITS;
 }
 
 inline fixed fx_div(fixed a, fixed b)
@@ -34,7 +34,7 @@ inline fixed fx_frac(fixed a)
 	return a & ((1 << FRACTIONAL_BITS) - 1);
 }
 
-inline long long fx_to_i(fixed a)
+inline int fx_to_i(fixed a)
 {
 	return a >> FRACTIONAL_BITS;
 }

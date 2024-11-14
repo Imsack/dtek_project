@@ -1,7 +1,9 @@
 #define UNICODE
 #define _UNICODE
 #include <windows.h>
+#include <stdint.h>
 #include <stdbool.h>
+#include "level_data.h"
 #include "texture_data.h"
 #include "engine.h"
 
@@ -12,8 +14,6 @@ struct {
     int height;
     uint32_t* pixels;
 } frame = { 0 };
-
-struct player player = { 0.0f, 0.0f, 0.0f, 0.0f, 0.01f };
 
 bool keyboard[256] = { 0 };
 
@@ -84,10 +84,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
 
     uint8_t* vga_buffer = malloc(WIDTH * HEIGHT);
 
+    make_level();
+
     while (!quit)
     {
         input();
-        render(vga_buffer, player);
+        render(vga_buffer, player, walls);
 
         static MSG message = { 0 };
         while (PeekMessage(&message, NULL, 0, 0, PM_REMOVE))
