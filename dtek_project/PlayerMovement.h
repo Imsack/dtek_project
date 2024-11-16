@@ -4,35 +4,43 @@
 #include "CL_collision.h"  // Include any dependencies for Player structure
 #include "level_data.h"
 
-#define PLAYER_RADIUS 1.0f
+#define PLAYER_RADIUS 0.3f
 
 void UpdatePlayerPosition(float moveX, float moveZ, struct player* player, struct wall* walls) {
-    // Collision and sliding logic
-    bool collided = false;
+    float totalAdjustmentX = 0.0f;
+    float totalAdjustmentZ = 0.0f;
+
     for (int i = 0; i < WALL_COUNT; i++) {
         struct CollisionResult result = lineCircleIntersect(player->x + moveX, player->z + moveZ, PLAYER_RADIUS, walls[i]);
         if (result.collided) {
-            float wallDirX = walls[i].x2 - walls[i].x1;
-            float wallDirZ = walls[i].z2 - walls[i].z1;
-            float wallLength = sqrtf(wallDirX * wallDirX + wallDirZ * wallDirZ);
-            wallDirX /= wallLength;
-            wallDirZ /= wallLength;
+            float nearestX = result.nearestX;
+            float nearestZ = result.nearestZ;
 
-            float orthoX = -wallDirZ;
-            float orthoZ = wallDirX;
+            // Calculate distance to the wall
+            float deltaX = player->x + moveX - nearestX;
+            float deltaY = player->z + moveZ - nearestZ;
+            float distance = sqrtf(deltaX * deltaX + deltaY * deltaY);
 
-            moveX -= orthoX;
-            moveZ -= orthoZ;
+            if (distance < PLAYER_RADIUS) {
+                // Calculate overlap
+                float overlap = PLAYER_RADIUS - distance;
 
-            player->x += moveX;
-            player->z += moveZ;
-            collided = true;
-            break;
+                // Normalize vector pointing from nearest point to player
+                float normalX = deltaX / distance;
+                float normalY = deltaY / distance;
+
+                // Accumulate adjustment
+                totalAdjustmentX += normalX * overlap;
+                totalAdjustmentZ += normalY * overlap;
+            }
         }
     }
 
-    if (!collided) {
-        player->x += moveX;
-        player->z += moveZ;
-    }
+    // Apply accumulated adjustments
+    moveX += totalAdjustmentX;
+    moveZ += totalAdjustmentZ;
+
+    // Update position
+    player->x += moveX;
+    player->z += moveZ;
 }
