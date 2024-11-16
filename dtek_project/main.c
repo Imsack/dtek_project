@@ -80,7 +80,7 @@ void input(void)
     }
 
 
-    player.y = 1.0f + sinf(time * 5.0f) * 0.125f;
+    player.y = 1.0f + sinf(time * 4.0f) * 0.15f;
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, int nCmdShow)
