@@ -11,20 +11,20 @@ struct player
 	float speed;
 };
 
-struct player player = { 0.0f, 0.0f, 0.0f, 0.1f, 0.01f };
+struct player player = { 0.0f, 0.0f, 1.0f, 0.1f, 0.01f };
 
 struct wall
 {
 	float x1, z1, x2, z2;
 	int texture_index;
-	float width;
+	float texture_scaling;
 };
 
 struct wall walls[WALL_COUNT];
 
 struct wall make_wall(float x1, float z1, float x2, float z2, int texture_index)
 {
-	struct wall wall = { x1, z1, x2, z2, texture_index, sqrtf((x2 - x1) * (x2 - x1) + (z2 - z1) * (z2 - z1)) };
+	struct wall wall = { x1, z1, x2, z2, texture_index, sqrtf((x2 - x1) * (x2 - x1) + (z2 - z1) * (z2 - z1)) / 1.5f };
 
 	return wall;
 }

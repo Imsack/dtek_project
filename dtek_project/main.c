@@ -6,6 +6,9 @@
 #include "level_data.h"
 #include "texture_data.h"
 #include "engine.h"
+#include "PlayerMovement.h"
+
+#define PIXEL_WIDTH 4
 
 static bool quit = false;
 
@@ -25,27 +28,32 @@ static HDC frame_device_context = 0;
 
 void input(void)
 {
+    float velocity_x = 0.0f;
+    float velocity_z = 0.0f;
+
     if (keyboard['W'])
     {
-        player.z += cosf(player.angle) * player.speed;
-        player.x -= sinf(player.angle) * player.speed;
+        velocity_x = -sinf(player.angle) * player.speed;
+        velocity_z = cosf(player.angle) * player.speed;
     }
     if (keyboard['S'])
     {
-        player.z -= cosf(player.angle) * player.speed;
-        player.x += sinf(player.angle) * player.speed;
+        velocity_x = sinf(player.angle) * player.speed;
+        velocity_z = -cosf(player.angle) * player.speed;
     }
 
     if (keyboard['A'])
     {
-        player.z -= sinf(player.angle) * player.speed;
-        player.x -= cosf(player.angle) * player.speed;
+        velocity_x = -cosf(player.angle) * player.speed;
+        velocity_z = -sinf(player.angle) * player.speed;
     }
     if (keyboard['D'])
     {
-        player.z += sinf(player.angle) * player.speed;
-        player.x += cosf(player.angle) * player.speed;
+        velocity_x = cosf(player.angle) * player.speed;
+        velocity_z = sinf(player.angle) * player.speed;
     }
+
+    UpdatePlayerPosition(velocity_x, velocity_z, &player, walls);
 
     static float angular_speed = 0.02f;
 
@@ -75,7 +83,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
     frame_device_context = CreateCompatibleDC(0);
 
     static HWND window_handle;
-    window_handle = CreateWindow(window_class_name, L"DTEK Project", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 0, 0, WIDTH * 4, HEIGHT * 4, NULL, NULL, hInstance, NULL);
+    window_handle = CreateWindow(window_class_name, L"DTEK Project", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 0, 0, WIDTH * PIXEL_WIDTH, HEIGHT * PIXEL_WIDTH, NULL, NULL, hInstance, NULL);
 
     if (window_handle == NULL)
     { 
@@ -103,7 +111,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
         {
             for (uint32_t x = 0; x < frame.width; ++x)
             {
-                uint8_t byte = vga_buffer[(y / 4) * WIDTH + (x / 4)];
+                uint8_t byte = vga_buffer[(y / PIXEL_WIDTH) * WIDTH + (x / PIXEL_WIDTH)];
                 uint32_t color = palette[byte];
 
                 frame.pixels[frame_index++] = color;

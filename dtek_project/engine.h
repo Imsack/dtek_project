@@ -20,6 +20,8 @@ struct column
 
 void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 {
+	const unsigned int fractional_bits = 18;
+
 	for (int x = 0; x < WIDTH; ++x)
 	{
 		fixed column_height = wall_data[x].column_height;
@@ -35,10 +37,10 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 
 			unsigned char* screen_ptr = vga_buffer + (start_y * WIDTH + x);
 
-			unsigned int texture_offset = wall_data[x].texture_offset * (TEXTURE_WIDTH << FRACTIONAL_BITS);
+			unsigned int texture_offset = wall_data[x].texture_offset * (TEXTURE_WIDTH << fractional_bits);
 
 
-			unsigned int texture_delta = (TEXTURE_WIDTH << FRACTIONAL_BITS) / (max_y - min_y);
+			unsigned int texture_delta = (TEXTURE_WIDTH << fractional_bits) / (max_y - min_y);
 
 			unsigned int i = (start_y - min_y) * texture_delta + texture_offset;
 
@@ -46,16 +48,16 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 
 			for (; (unsigned int)screen_ptr < start_address + (end_y - (end_y - start_y) % 4) * WIDTH;)
 			{
-				*screen_ptr = texture[i >> FRACTIONAL_BITS];
+				*screen_ptr = texture[i >> fractional_bits];
 				i += texture_delta;
 
-				*(screen_ptr + WIDTH) = texture[i >> FRACTIONAL_BITS];
+				*(screen_ptr + WIDTH) = texture[i >> fractional_bits];
 				i += texture_delta;
 
-				*(screen_ptr + WIDTH * 2) = texture[i >> FRACTIONAL_BITS];
+				*(screen_ptr + WIDTH * 2) = texture[i >> fractional_bits];
 				i += texture_delta;
 
-				*(screen_ptr + WIDTH * 3) = texture[i >> FRACTIONAL_BITS];
+				*(screen_ptr + WIDTH * 3) = texture[i >> fractional_bits];
 				i += texture_delta;
 
 				screen_ptr += WIDTH * 4;
@@ -63,7 +65,7 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 
 			for (; (unsigned int)screen_ptr < start_address + end_y * WIDTH;)
 			{
-				*screen_ptr = texture[i >> FRACTIONAL_BITS];
+				*screen_ptr = texture[i >> fractional_bits];
 				i += texture_delta;
 
 				screen_ptr += WIDTH;
@@ -152,8 +154,8 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 
 				int texture_offset = wall.texture_index * TEXTURE_WIDTH;
 
-				fixed t_x0 = f_to_fx(wall.width * (clipped_x1 - x1) / ((x2 - x1) * clipped_z1));
-				fixed t_x1 = f_to_fx(wall.width * (clipped_x2 - x1) / ((x2 - x1) * clipped_z2));
+				fixed t_x0 = f_to_fx(wall.texture_scaling * (clipped_x1 - x1) / ((x2 - x1) * clipped_z1));
+				fixed t_x1 = f_to_fx(wall.texture_scaling * (clipped_x2 - x1) / ((x2 - x1) * clipped_z2));
 
 				fixed increment = (t_x1 - t_x0) / (screen_x2 - screen_x1);
 
@@ -164,7 +166,7 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 					if (column_height > wall_data[x].column_height)
 					{
 						int min_y = (HEIGHT / 2) - fx_to_i(column_height >> 1);
-						int max_y = (HEIGHT / 2) + fx_to_i(column_height >> 1);
+						int max_y = (HEIGHT / 2) + fx_to_i(column_height);
 
 						fixed z = (HEIGHT << FRACTIONAL_BITS) / (column_height >> FRACTIONAL_BITS);
 
