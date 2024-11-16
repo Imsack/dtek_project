@@ -143,13 +143,22 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 				int min_x = screen_x1 < 0 ? 0 : screen_x1;
 				int max_x = screen_x2 >= WIDTH ? WIDTH - 1 : screen_x2;
 
+
 				fixed column_height1 = (HEIGHT << FRACTIONAL_BITS) / clipped_z1;
 				fixed column_height2 = (HEIGHT << FRACTIONAL_BITS) / clipped_z2;
 
+				fixed height_increment = (column_height2 - column_height1) / (screen_x2 - screen_x1);
 
-				fixed dy = (column_height2 - column_height1) / (screen_x2 - screen_x1);
+				fixed column_height = column_height1 + height_increment * (min_x - screen_x1);
 
-				fixed column_height = column_height1 + dy * (min_x - screen_x1);
+
+
+				fixed min_y1 = (HEIGHT << FRACTIONAL_BITS) / 2 - (column_height1 / 2) * player.y;
+				fixed min_y2 = (HEIGHT << FRACTIONAL_BITS) / 2 - (column_height2 / 2) * player.y;
+
+				fixed y_increment = (min_y2 - min_y1) / (screen_x2 - screen_x1);
+
+				fixed min_y = min_y1 + y_increment * (min_x - screen_x1);
 
 
 				int texture_offset = wall.texture_index * TEXTURE_WIDTH;
@@ -157,30 +166,28 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 				fixed t_x0 = f_to_fx(wall.texture_scaling * (clipped_x1 - x1) / ((x2 - x1) * clipped_z1));
 				fixed t_x1 = f_to_fx(wall.texture_scaling * (clipped_x2 - x1) / ((x2 - x1) * clipped_z2));
 
-				fixed increment = (t_x1 - t_x0) / (screen_x2 - screen_x1);
+				fixed t_increment = (t_x1 - t_x0) / (screen_x2 - screen_x1);
 
-				fixed t = t_x0 + increment * (min_x - screen_x1);
+				fixed t = t_x0 + t_increment * (min_x - screen_x1);
+
 
 				for (int x = min_x; x < max_x; ++x)
 				{
 					if (column_height > wall_data[x].column_height)
 					{
-						int min_y = (HEIGHT / 2) - fx_to_i(column_height >> 1);
-						int max_y = (HEIGHT / 2) + fx_to_i(column_height);
-
 						fixed z = (HEIGHT << FRACTIONAL_BITS) / (column_height >> FRACTIONAL_BITS);
 
 						fixed texture_x = fx_mul(z, t);
 
 						wall_data[x].column_height = column_height;
-						wall_data[x].min_y = min_y;
-						wall_data[x].max_y = max_y;
+						wall_data[x].min_y = fx_to_i(min_y);
+						wall_data[x].max_y = fx_to_i(min_y + column_height + column_height / 2);
 						wall_data[x].texture_offset = texture_offset + fx_to_i(fx_frac(texture_x) * TEXTURE_WIDTH);
 					}
 
-					column_height += dy;
-
-					t += increment;
+					column_height += height_increment;
+					min_y += y_increment;
+					t += t_increment;
 				}
 			}
 		}

@@ -6,12 +6,6 @@
 
 #define PLAYER_RADIUS 1.0f
 
-void InitializePlayer(struct player* player, float startX, float startZ, float startAngle) {
-    player->x = startX;
-    player->z = startZ;
-    player->angle = startAngle;
-}
-
 void UpdatePlayerPosition(float moveX, float moveZ, struct player* player, struct wall* walls) {
     // Collision and sliding logic
     bool collided = false;

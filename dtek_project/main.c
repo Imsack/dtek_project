@@ -26,8 +26,12 @@ static BITMAPINFO frame_bitmap_info;
 static HBITMAP frame_bitmap = 0;
 static HDC frame_device_context = 0;
 
+float time = 0.0f;
+
 void input(void)
 {
+    float dt = 0.01f;
+
     float velocity_x = 0.0f;
     float velocity_z = 0.0f;
 
@@ -35,25 +39,34 @@ void input(void)
     {
         velocity_x = -sinf(player.angle) * player.speed;
         velocity_z = cosf(player.angle) * player.speed;
+
+        time += dt;
     }
     if (keyboard['S'])
     {
         velocity_x = sinf(player.angle) * player.speed;
         velocity_z = -cosf(player.angle) * player.speed;
+
+        time += dt;
     }
 
     if (keyboard['A'])
     {
         velocity_x = -cosf(player.angle) * player.speed;
         velocity_z = -sinf(player.angle) * player.speed;
+
+        time += dt;
     }
     if (keyboard['D'])
     {
         velocity_x = cosf(player.angle) * player.speed;
         velocity_z = sinf(player.angle) * player.speed;
+
+        time += dt;
     }
 
     UpdatePlayerPosition(velocity_x, velocity_z, &player, walls);
+
 
     static float angular_speed = 0.02f;
 
@@ -65,6 +78,9 @@ void input(void)
     {
         player.angle += angular_speed;
     }
+
+
+    player.y = 1.0f + sinf(time * 5.0f) * 0.125f;
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, int nCmdShow)
