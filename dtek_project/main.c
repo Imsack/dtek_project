@@ -26,49 +26,50 @@ static BITMAPINFO frame_bitmap_info;
 static HBITMAP frame_bitmap = 0;
 static HDC frame_device_context = 0;
 
-float time = 0.0f;
+unsigned int time = 0;
 
 void input(void)
 {
-    float dt = 0.01f;
+    fixed velocity_x = 0;
+    fixed velocity_z = 0;
 
-    float velocity_x = 0.0f;
-    float velocity_z = 0.0f;
+
+    bool moving = false;
 
     if (keyboard['W'])
     {
-        velocity_x = -sinf(player.angle) * player.speed;
-        velocity_z = cosf(player.angle) * player.speed;
+        velocity_x = -fx_mul(sin_degrees[player.angle], player.speed);
+        velocity_z = fx_mul(cos_degrees[player.angle], player.speed);
 
-        time += dt;
+        moving = true;
     }
     if (keyboard['S'])
     {
-        velocity_x = sinf(player.angle) * player.speed;
-        velocity_z = -cosf(player.angle) * player.speed;
+        velocity_x = fx_mul(sin_degrees[player.angle], player.speed);
+        velocity_z = -fx_mul(cos_degrees[player.angle], player.speed);
 
-        time += dt;
+        moving = true;
     }
 
     if (keyboard['A'])
     {
-        velocity_x = -cosf(player.angle) * player.speed;
-        velocity_z = -sinf(player.angle) * player.speed;
+        velocity_x = -fx_mul(cos_degrees[player.angle], player.speed);
+        velocity_z = -fx_mul(sin_degrees[player.angle], player.speed);
 
-        time += dt;
+        moving = true;
     }
     if (keyboard['D'])
     {
-        velocity_x = cosf(player.angle) * player.speed;
-        velocity_z = sinf(player.angle) * player.speed;
+        velocity_x = fx_mul(cos_degrees[player.angle], player.speed);
+        velocity_z = fx_mul(sin_degrees[player.angle], player.speed);
 
-        time += dt;
+        moving = true;
     }
 
     UpdatePlayerPosition(velocity_x, velocity_z, &player, walls);
 
 
-    static float angular_speed = 0.02f;
+    static unsigned int angular_speed = 1;
 
     if (keyboard[VK_RIGHT])
     {
@@ -79,8 +80,19 @@ void input(void)
         player.angle += angular_speed;
     }
 
+    player.angle = player.angle % DEGREES;
 
-    player.y = 1.0f + sinf(time * 4.0f) * 0.15f;
+    if (player.angle < 0)
+    {
+        player.angle = DEGREES + player.angle;
+    }
+
+
+    player.y = fx(2, 3) + fx_mul(sin_degrees[time], fx(1, 14));
+
+    time += 2 * moving;
+
+    time = time % DEGREES;
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, int nCmdShow)

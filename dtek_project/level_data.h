@@ -3,45 +3,55 @@
 #include <math.h>
 #include "fixed_point.h"
 
-#define WALL_COUNT 10
+#define WALL_COUNT 14
 
 struct player
 {
-	float x, y, z;
-	float angle;
-	float speed;
+	fixed x, y, z;
+	int angle;
+	fixed speed;
 };
 
-struct player player = { 0.0f, 1.0f, 1.0f, 0.1f, 0.01f };
+struct player player = { 0, (1 << FRACTIONAL_BITS), (1 << FRACTIONAL_BITS), 0, (1 << FRACTIONAL_BITS) / 100 };
 
 struct wall
 {
-	float x1, z1, x2, z2;
+	fixed x1, z1, x2, z2;
 	int texture_index;
-	fixed texture_scaling;
+	fixed t_x0, t_x1;
 };
 
 struct wall walls[WALL_COUNT];
 
-struct wall make_wall(float x1, float z1, float x2, float z2, int texture_index)
+struct wall make_wall(int x1, int z1, int x2, int z2, int texture_index, fixed t_x0, fixed t_x1)
 {
-	const float wall_height = 1.5f;
+	struct wall wall = { i_to_fx(x1), i_to_fx(z1), i_to_fx(x2), i_to_fx(z2), texture_index, t_x0, t_x1 };
 
-	struct wall wall = { x1, z1, x2, z2, texture_index, f_to_fx(sqrtf((x2 - x1) * (x2 - x1) + (z2 - z1) * (z2 - z1)) / wall_height) };
+	return wall;
+}
+
+struct wall make_thin_wall(fixed x1, fixed z1, fixed x2, fixed z2, int texture_index, fixed t_x0, fixed t_x1) // allows fractional coordinates
+{
+	struct wall wall = { x1, z1, x2, z2, texture_index, t_x0, t_x1 };
 
 	return wall;
 }
 
 void make_level()
 {
-	walls[0] = make_wall(-5.0f, 10.0f, 0.0f, 12.0f, 2);
-	walls[1] = make_wall(0.0f, 12.0f, 5.0f, 10.0f, 2);
-	walls[2] = make_wall(-5.0f, 5.0f, -5.0f, 10.0f, 2);
-	walls[3] = make_wall(5.0f, 10.0f, 5.0f, 5.0f, 2);
-	walls[4] = make_wall(-10.0f, 0.0f, -5.0f, 5.0f, 0);
-	walls[5] = make_wall(5.0f, 5.0f, 10.0f, 0.0f, 1);
-	walls[6] = make_wall(-5.0f, -5.0f, -10.0f, 0.0f, 0);
-	walls[7] = make_wall(10.0f, 0.0f, 5.0f, -5.0f, 1);
-	walls[8] = make_wall(0.0f, 0.0f, -5.0f, -5.0f, 0);
-	walls[9] = make_wall(5.0f, -5.0f, 0.0f, 0.0f, 1);
+	walls[0] = make_wall(-5, 10, 0, 12, 1, fx(0, 1), fx(538, 100));
+	walls[1] = make_wall(0, 12, 5, 10, 1, fx(0, 1), fx(538, 100));
+	walls[2] = make_wall(-5, 5, -5, 10, 1, fx(0, 1), fx(5, 1));
+	walls[3] = make_wall(5, 10, 5, 5, 1, fx(0, 1), fx(5, 1));
+	walls[4] = make_wall(-10, 0, -5, 5, 0, fx(0, 1), fx(707, 100));
+	walls[5] = make_wall(5, 5, 10, 0, 2, fx(0, 1), fx(707, 100));
+	walls[6] = make_wall(-5, -5, -10, 0, 0, fx(0, 1), fx(707, 100));
+	walls[7] = make_wall(10, 0, 5, -5, 2, fx(0, 1), fx(707, 100));
+	walls[8] = make_wall(0, 0, -5, -5, 0, fx(0, 1), fx(707, 100));
+	walls[9] = make_wall(5, -5, 0, 0, 2, fx(0, 1), fx(707, 100));
+
+	walls[10] = make_thin_wall(fx(-3, 1), fx(80, 10), fx(3, 1), fx(80, 10), 2, fx(0, 1), fx(6, 1));
+	walls[11] = make_thin_wall(fx(-3, 1), fx(82, 10), fx(-3, 1), fx(80, 10), 2, fx(2, 10), fx(4, 10));
+	walls[12] = make_thin_wall(fx(3, 1), fx(82, 10), fx(-3, 1), fx(82, 10), 2, fx(0, 1), fx(6, 1));
+	walls[13] = make_thin_wall(fx(3, 1), fx(80, 10), fx(3, 1), fx(82, 10), 2, fx(2, 10), fx(4, 10));
 }
