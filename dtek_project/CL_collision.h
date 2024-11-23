@@ -1,6 +1,5 @@
 #pragma once
 
-#include <stdbool.h>
 #include "level_data.h"
 
 // Define the CollisionResult structure here, before the function prototypes
@@ -16,7 +15,7 @@ float dot(float ax, float az, float bx, float bz) {
     return ax * bx + az * bz;
 }
 
-// Function to check if a point (px, pz) intersects with a wall (x1, z1) to (x2, z2)
+// Function to check if a circle with center (px, pz) intersects with a wall (x1, z1) to (x2, z2)
 struct CollisionResult lineCircleIntersect(float cx, float cz, float radius, struct wall wall) {
     struct CollisionResult result = { false, 0.0f, 0.0f };
 
@@ -35,9 +34,17 @@ struct CollisionResult lineCircleIntersect(float cx, float cz, float radius, str
     float closestX = wall.x1 + proj * wx;
     float closestZ = wall.z1 + proj * wz;
 
-    // Check if the closest point on the wall is within the wall segment (between start and end points)
-    if (proj < 0.0f || proj > 1.0f) {
-        return result; // The closest point is outside the wall segment
+    
+    // If the projected point is outside the wall segment, then the nearest point is the start or end point of the wall
+    if (proj < 0.0f)
+    {
+        closestX = wall.x1;
+        closestZ = wall.z1;
+    }
+    else if (proj > 1.0f)
+    {
+        closestX = wall.x2;
+        closestZ = wall.z2;
     }
 
     // Calculate the distance from the circle center to the closest point
