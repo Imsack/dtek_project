@@ -1,12 +1,11 @@
 #pragma once
 
-#include <math.h>
 #include "level_data.h"
 #include "texture_data.h"
 #include "fixed_point.h"
 
 #define WIDTH 320
-#define HEIGHT 200
+#define HEIGHT 240
 
 #define MAX_DEPTH 1000
 
@@ -17,6 +16,8 @@ struct column
 	int max_y;
 	int texture_offset;
 };
+
+struct column wall_data[WIDTH];
 
 void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 {
@@ -76,16 +77,13 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 {
 	for (unsigned int i = 0; i < (WIDTH * HEIGHT) / 8; ++i)
 	{
-		((unsigned int*)vga_buffer)[i] = 0x66666666; // clear screen
+		((unsigned int*)vga_buffer)[i] = 0x66666666; // draw floor
 	}
 
 	for (unsigned int i = (WIDTH * HEIGHT) / 8; i < (WIDTH * HEIGHT) / 4; ++i)
 	{
-		((unsigned int*)vga_buffer)[i] = 0x2E2E2E2E; // clear screen
+		((unsigned int*)vga_buffer)[i] = 0x2E2E2E2E; // draw ceiling
 	}
-
-
-	struct column wall_data[WIDTH];
 
 	for (unsigned int x = 0; x < WIDTH; ++x)
 	{
@@ -96,8 +94,8 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 	}
 
 	// precompute these values
-	fixed cos = cos_degrees[player.angle];
-	fixed sin = -sin_degrees[player.angle];
+	fixed cos = cos_degrees(player.angle);
+	fixed sin = -sin_degrees(player.angle);
 
 	fixed z_near = fx(1, 10);
 
@@ -151,18 +149,18 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 				int max_x = screen_x2 >= WIDTH ? WIDTH - 1 : screen_x2;
 
 
-				fixed column_height1 = fx_div((fixed)HEIGHT << FRACTIONAL_BITS, clipped_z1);
-				fixed column_height2 = fx_div((fixed)HEIGHT << FRACTIONAL_BITS,  clipped_z2);
+				fixed column_height1 = fx_div((fixed)(WIDTH / 2) << FRACTIONAL_BITS, clipped_z1);
+				fixed column_height2 = fx_div((fixed)(WIDTH / 2) << FRACTIONAL_BITS, clipped_z2);
 
-				fixed height_increment = (column_height2 - column_height1) / (screen_x2 - screen_x1);
+				fixed height_increment = (int)(column_height2 - column_height1) / (screen_x2 - screen_x1);
 
 				fixed column_height = column_height1 + height_increment * (min_x - screen_x1);
 
 
-				fixed min_y1 = ((fixed)HEIGHT << FRACTIONAL_BITS) / 2 - fx_mul(column_height1 / 2, player.y);
-				fixed min_y2 = ((fixed)HEIGHT << FRACTIONAL_BITS) / 2 - fx_mul(column_height2 / 2, player.y);
+				fixed min_y1 = ((fixed)(HEIGHT / 2) << FRACTIONAL_BITS) - fx_mul(column_height1 / 2, player.y);
+				fixed min_y2 = ((fixed)(HEIGHT / 2) << FRACTIONAL_BITS) - fx_mul(column_height2 / 2, player.y);
 
-				fixed y_increment = (min_y2 - min_y1) / (screen_x2 - screen_x1);
+				fixed y_increment = (int)(min_y2 - min_y1) / (screen_x2 - screen_x1);
 
 				fixed min_y = min_y1 + y_increment * (min_x - screen_x1);
 
@@ -172,14 +170,16 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 				fixed t_x0 = fx_div(fx_mul(wall.t_x1 - wall.t_x0, clipped_x1 - x1), fx_mul(x2 - x1, clipped_z1));
 				fixed t_x1 = fx_div(fx_mul(wall.t_x1 - wall.t_x0, clipped_x2 - x1), fx_mul(x2 - x1, clipped_z2));
 
-				fixed t_increment = (t_x1 - t_x0) / (screen_x2 - screen_x1);
+				fixed t_increment = (int)(t_x1 - t_x0) / (screen_x2 - screen_x1);
 
 				fixed t = t_x0 + t_increment * (min_x - screen_x1);
 
 
 				for (int x = min_x; x < max_x; ++x)
 				{
-					fixed z = fx_div((fixed)HEIGHT << FRACTIONAL_BITS, column_height);
+					fixed reciprocal_height = INT32_MAX / (int)(column_height >> (2 * FRACTIONAL_BITS - 32));
+
+					fixed z = reciprocal_height * WIDTH;
 
 					if (z < wall_data[x].z)
 					{

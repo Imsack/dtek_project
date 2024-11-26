@@ -26,42 +26,41 @@ static BITMAPINFO frame_bitmap_info;
 static HBITMAP frame_bitmap = 0;
 static HDC frame_device_context = 0;
 
-unsigned int time = 0;
+unsigned int movement_counter = 0;
 
 void input(void)
 {
     fixed velocity_x = 0;
     fixed velocity_z = 0;
 
-
     bool moving = false;
 
     if (keyboard['W'])
     {
-        velocity_x = -fx_mul(sin_degrees[player.angle], player.speed);
-        velocity_z = fx_mul(cos_degrees[player.angle], player.speed);
+        velocity_x = -fx_mul(sin_degrees(player.angle), player.speed);
+        velocity_z = fx_mul(cos_degrees(player.angle), player.speed);
 
         moving = true;
     }
     if (keyboard['S'])
     {
-        velocity_x = fx_mul(sin_degrees[player.angle], player.speed);
-        velocity_z = -fx_mul(cos_degrees[player.angle], player.speed);
+        velocity_x = fx_mul(sin_degrees(player.angle), player.speed);
+        velocity_z = -fx_mul(cos_degrees(player.angle), player.speed);
 
         moving = true;
     }
 
     if (keyboard['A'])
     {
-        velocity_x = -fx_mul(cos_degrees[player.angle], player.speed);
-        velocity_z = -fx_mul(sin_degrees[player.angle], player.speed);
+        velocity_x = -fx_mul(cos_degrees(player.angle), player.speed);
+        velocity_z = -fx_mul(sin_degrees(player.angle), player.speed);
 
         moving = true;
     }
     if (keyboard['D'])
     {
-        velocity_x = fx_mul(cos_degrees[player.angle], player.speed);
-        velocity_z = fx_mul(sin_degrees[player.angle], player.speed);
+        velocity_x = fx_mul(cos_degrees(player.angle), player.speed);
+        velocity_z = fx_mul(sin_degrees(player.angle), player.speed);
 
         moving = true;
     }
@@ -88,11 +87,11 @@ void input(void)
     }
 
 
-    player.y = fx(2, 3) + fx_mul(sin_degrees[time], fx(1, 14));
+    player.y = fx(2, 3) + fx_mul(sin_degrees(movement_counter), fx(1, 14));
 
-    time += 2 * moving;
+    movement_counter += 2 * moving;
 
-    time = time % DEGREES;
+    movement_counter = movement_counter % DEGREES;
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, int nCmdShow)
