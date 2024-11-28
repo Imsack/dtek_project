@@ -31,7 +31,7 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 		if (max_y > min_y)
 		{
 			int start_y = min_y < 0 ? 0 : min_y;
-			int end_y = max_y >= HEIGHT ? HEIGHT - 1 : max_y;
+			int end_y = max_y >= HEIGHT ? HEIGHT : max_y;
 
 
 			unsigned char* screen_ptr = vga_buffer + (start_y * WIDTH + x);
@@ -146,7 +146,7 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 			if (screen_x1 < screen_x2)
 			{
 				int min_x = screen_x1 < 0 ? 0 : screen_x1;
-				int max_x = screen_x2 >= WIDTH ? WIDTH - 1 : screen_x2;
+				int max_x = screen_x2 >= WIDTH ? WIDTH : screen_x2;
 
 
 				fixed column_height1 = fx_div((fixed)(WIDTH / 2) << FRACTIONAL_BITS, clipped_z1);
@@ -160,7 +160,7 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 				fixed min_y1 = ((fixed)(HEIGHT / 2) << FRACTIONAL_BITS) - fx_mul(column_height1 / 2, player.y);
 				fixed min_y2 = ((fixed)(HEIGHT / 2) << FRACTIONAL_BITS) - fx_mul(column_height2 / 2, player.y);
 
-				fixed y_increment = (int)(min_y2 - min_y1) / (screen_x2 - screen_x1);
+				fixed y_increment = fx_div(min_y2 - min_y1, i_to_fx(screen_x2 - screen_x1));
 
 				fixed min_y = min_y1 + y_increment * (min_x - screen_x1);
 
@@ -170,10 +170,9 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 				fixed t_x0 = fx_div(fx_mul(wall.t_x1 - wall.t_x0, clipped_x1 - x1), fx_mul(x2 - x1, clipped_z1));
 				fixed t_x1 = fx_div(fx_mul(wall.t_x1 - wall.t_x0, clipped_x2 - x1), fx_mul(x2 - x1, clipped_z2));
 
-				fixed t_increment = (int)(t_x1 - t_x0) / (screen_x2 - screen_x1);
+				fixed t_increment = fx_div(t_x1 - t_x0, i_to_fx(screen_x2 - screen_x1));
 
 				fixed t = t_x0 + t_increment * (min_x - screen_x1);
-
 
 				for (int x = min_x; x < max_x; ++x)
 				{
