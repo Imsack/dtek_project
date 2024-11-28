@@ -21,20 +21,55 @@ inline fixed fx_mul(fixed a, fixed b)
 	return (a * b) >> FRACTIONAL_BITS;
 }
 
+// long division algorithm based on the wikipedia description
+// https://en.wikipedia.org/wiki/Division_algorithm
 inline fixed fx_div(fixed a, fixed b)
 {
-	if ((b >> 8) != 0)
+	if (b != 0)
 	{
-		fixed reciprocal = (fixed)(INT32_MAX / (int)(b >> 8)); // initial estimate
+		a <<= FRACTIONAL_BITS;
 
-		reciprocal = reciprocal + fx_mul(reciprocal, ((fixed)1 << FRACTIONAL_BITS) - fx_mul(b, reciprocal)); // newton iteration
-		reciprocal = reciprocal + fx_mul(reciprocal, ((fixed)1 << FRACTIONAL_BITS) - fx_mul(b, reciprocal)); // newton iteration
-		reciprocal = reciprocal + fx_mul(reciprocal, ((fixed)1 << FRACTIONAL_BITS) - fx_mul(b, reciprocal)); // newton iteration
+		unsigned int sign_a = 0;
+		unsigned int sign_b = 0;
 
-		return fx_mul(a, reciprocal);
+		if (a < 0)
+		{
+			sign_a = 1;
+			a = -a;
+		}
+
+		if (b < 0)
+		{
+			sign_b = 1;
+			b = -b;
+		}
+
+		long long quotient = 0;
+		long long remainder = 0;
+
+		for(int i = 62; i >= 0; --i)
+		{
+			remainder <<= 1;
+
+			remainder |= (a >> i) & 1;
+
+			if (remainder >= b)
+			{
+				remainder -= b;
+
+				quotient |= (long long)1 << i;
+			}
+		}
+
+		if (sign_a ^ sign_b)
+		{
+			return -quotient;
+		}
+
+		return quotient;
 	}
 
-	return a << 8;
+	return a >= 0 ? INT64_MAX : INT64_MIN;
 }
 
 inline fixed fx_int(fixed a)

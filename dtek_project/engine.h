@@ -152,7 +152,7 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 				fixed column_height1 = fx_div((fixed)(WIDTH / 2) << FRACTIONAL_BITS, clipped_z1);
 				fixed column_height2 = fx_div((fixed)(WIDTH / 2) << FRACTIONAL_BITS, clipped_z2);
 
-				fixed height_increment = (int)(column_height2 - column_height1) / (screen_x2 - screen_x1);
+				fixed height_increment = fx_div(column_height2 - column_height1, i_to_fx(screen_x2 - screen_x1));
 
 				fixed column_height = column_height1 + height_increment * (min_x - screen_x1);
 
