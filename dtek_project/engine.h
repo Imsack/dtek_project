@@ -34,16 +34,23 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 			int end_y = max_y >= HEIGHT ? HEIGHT : max_y;
 
 
-			unsigned char* screen_ptr = vga_buffer + (start_y * WIDTH + x);
+			unsigned char* screen_ptr = vga_buffer + x;
+
+			unsigned int start_address = screen_ptr;
+
+			for (; (unsigned int)screen_ptr < start_address + start_y * WIDTH;)
+			{
+				*screen_ptr = 0x66;
+
+				screen_ptr += WIDTH;
+			}
+
 
 			unsigned int texture_offset = wall_data[x].texture_offset * (TEXTURE_WIDTH << fractional_bits);
-
 
 			unsigned int texture_delta = (TEXTURE_WIDTH << fractional_bits) / (max_y - min_y);
 
 			unsigned int i = (start_y - min_y) * texture_delta + texture_offset;
-
-			unsigned int start_address = (unsigned int)vga_buffer + x;
 
 			for (; (unsigned int)screen_ptr < start_address + (end_y - (end_y - start_y) % 4) * WIDTH;)
 			{
@@ -62,10 +69,18 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 				screen_ptr += WIDTH * 4;
 			}
 
-			for (; (unsigned int)screen_ptr < start_address + end_y * WIDTH;)
+			for (; (unsigned int)screen_ptr <= start_address + end_y * WIDTH;)
 			{
 				*screen_ptr = texture[i >> fractional_bits];
 				i += texture_delta;
+
+				screen_ptr += WIDTH;
+			}
+
+
+			for (; (unsigned int)screen_ptr < start_address + HEIGHT * WIDTH;)
+			{
+				*screen_ptr = 0x2E;
 
 				screen_ptr += WIDTH;
 			}
@@ -75,16 +90,6 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 
 void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 {
-	for (unsigned int i = 0; i < (WIDTH * HEIGHT) / 8; ++i)
-	{
-		((unsigned int*)vga_buffer)[i] = 0x66666666; // draw floor
-	}
-
-	for (unsigned int i = (WIDTH * HEIGHT) / 8; i < (WIDTH * HEIGHT) / 4; ++i)
-	{
-		((unsigned int*)vga_buffer)[i] = 0x2E2E2E2E; // draw ceiling
-	}
-
 	for (unsigned int x = 0; x < WIDTH; ++x)
 	{
 		wall_data[x].z = (fixed)MAX_DEPTH << FRACTIONAL_BITS;
