@@ -17,8 +17,6 @@ struct column
 	int texture_offset;
 };
 
-struct column wall_data[WIDTH];
-
 void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 {
 	const unsigned int fractional_bits = 18;
@@ -50,29 +48,29 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 
 			unsigned int texture_delta = (TEXTURE_WIDTH << fractional_bits) / (max_y - min_y);
 
-			unsigned int i = (start_y - min_y) * texture_delta + texture_offset;
+			unsigned int texture_y = (start_y - min_y) * texture_delta + texture_offset;
 
 			for (; (unsigned int)screen_ptr < start_address + (end_y - (end_y - start_y) % 4) * WIDTH;)
 			{
-				*screen_ptr = texture[i >> fractional_bits];
-				i += texture_delta;
+				*screen_ptr = texture[texture_y >> fractional_bits];
+				texture_y += texture_delta;
 
-				*(screen_ptr + WIDTH) = texture[i >> fractional_bits];
-				i += texture_delta;
+				*(screen_ptr + WIDTH) = texture[texture_y >> fractional_bits];
+				texture_y += texture_delta;
 
-				*(screen_ptr + WIDTH * 2) = texture[i >> fractional_bits];
-				i += texture_delta;
+				*(screen_ptr + WIDTH * 2) = texture[texture_y >> fractional_bits];
+				texture_y += texture_delta;
 
-				*(screen_ptr + WIDTH * 3) = texture[i >> fractional_bits];
-				i += texture_delta;
+				*(screen_ptr + WIDTH * 3) = texture[texture_y >> fractional_bits];
+				texture_y += texture_delta;
 
 				screen_ptr += WIDTH * 4;
 			}
 
 			for (; (unsigned int)screen_ptr <= start_address + end_y * WIDTH;)
 			{
-				*screen_ptr = texture[i >> fractional_bits];
-				i += texture_delta;
+				*screen_ptr = texture[texture_y >> fractional_bits];
+				texture_y += texture_delta;
 
 				screen_ptr += WIDTH;
 			}
@@ -90,6 +88,8 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 
 void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 {
+	struct column wall_data[WIDTH];
+
 	for (unsigned int x = 0; x < WIDTH; ++x)
 	{
 		wall_data[x].z = (fixed)MAX_DEPTH << FRACTIONAL_BITS;
