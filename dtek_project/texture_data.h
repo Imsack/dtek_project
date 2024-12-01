@@ -2,6 +2,8 @@
 
 #define TEXTURE_WIDTH 32
 
+#define SPRITE_WIDTH 32
+
 unsigned int palette[256] = {
         0x000000,0x1f170b,0x170f07,0x4b4b4b,0xffffff,0x1b1b1b,0x131313,0x0b0b0b,0x070707,0x2f371f,0x232b0f,0x171f07,0x0f1700,0x4f3b2b,0x473323,
         0x3f2b1b,0xffb7b7,0xf7abab,0xf3a3a3,0xeb9797,0xe78f8f,0xdf8787,0xdb7b7b,0xd37373,0xcb6b6b,0xc76363,0xbf5b5b,0xbb5757,0xb34f4f,0xaf4747,
@@ -22,6 +24,8 @@ unsigned int palette[256] = {
         0x00000b,0xff9f43,0xffe74b,0xff7bff,0xff00ff,0xcf00cf,0x9f009b,0x6f006b,0xa76b6b
 };
 
+#define B 0
+
 // gray
 #define G1 105
 #define G2 107
@@ -38,7 +42,10 @@ unsigned int palette[256] = {
 #define B3 76
 #define B4 78
 
-unsigned char texture[TEXTURE_WIDTH * TEXTURE_WIDTH * 3] = {
+// white
+#define W 4
+
+unsigned char textures[TEXTURE_WIDTH * TEXTURE_WIDTH * 3] = {
     R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2,
     R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3,
     R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1,
@@ -104,6 +111,78 @@ unsigned char texture[TEXTURE_WIDTH * TEXTURE_WIDTH * 3] = {
     G3, G3, G1, G3, G2, G3, G1, G3, G3, G3, G1, G3, G2, G3, G1, G3, G3, G3, G1, G3, G2, G3, G1, G3, G3, G3, G1, G3, G2, G3, G1, G3,
     G2, G3, G1, G3, G2, G3, G3, G3, G2, G3, G1, G3, G2, G3, G3, G3, G2, G3, G1, G3, G2, G3, G3, G3, G2, G3, G1, G3, G2, G3, G3, G3,
     G2, G3, G3, G3, G2, G3, G2, G3, G2, G3, G3, G3, G2, G3, G2, G3, G2, G3, G3, G3, G2, G3, G2, G3, G2, G3, G3, G3, G2, G3, G2, G3,
+
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B3, B3, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B3, B3, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B4, B4, B4, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B4, B4, B4, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B1, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B1, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B3, B3, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B3, B3, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B4, B4, B4, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B4, B4, B4, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B1, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B1, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B3, B3, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B3, B3,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B4, B4, B4, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B4, B4, B4,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B1, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B1, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B3, B3, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B3, B3, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B4, B4, B4, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B4, B4, B4, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B1, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B1, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
+    B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1
+};
+
+
+
+
+unsigned char sprite_textures[SPRITE_WIDTH * SPRITE_WIDTH * 2] =
+{
+    R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2,
+    R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3,
+    R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1,
+    R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2,
+    R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3,
+    R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1,
+    R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, B,  B,  R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, B,  B,  R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2,
+    R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3,
+    R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1,
+    R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2,
+    R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3,
+    R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1,
+    R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1, R3, R2, R2, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1, R3, R3, R3, R3, R2, R1, R3, R2, R1,
+    R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1, R3, R2, R1,
 
     B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,
     B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1, B4, B3, B2, B1,

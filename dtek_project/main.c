@@ -124,7 +124,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
     while (!quit)
     {
         input();
-        render(vga_buffer, player, walls);
+        render(vga_buffer, player, walls, sprites);
 
         static MSG message = { 0 };
         while (PeekMessage(&message, NULL, 0, 0, PM_REMOVE))

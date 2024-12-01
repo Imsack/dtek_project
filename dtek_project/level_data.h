@@ -5,6 +5,8 @@
 
 #define WALL_COUNT 14
 
+#define SPRITE_COUNT 2
+
 struct player
 {
 	fixed x, y, z;
@@ -37,6 +39,21 @@ struct wall make_thin_wall(fixed x1, fixed z1, fixed x2, fixed z2, int texture_i
 	return wall;
 }
 
+struct sprite
+{
+	fixed x, z; // Position in the world
+	int texture_index; // Index to the sprite texture
+};
+
+struct sprite sprites[SPRITE_COUNT];
+
+struct sprite add_sprite(int x, int z, int texture_index)
+{
+	struct sprite sprite = { i_to_fx(x), i_to_fx(z), texture_index };
+
+	return sprite;
+}
+
 void make_level()
 {
 	walls[0] = make_wall(-5, 10, 0, 12, 1, fx(0, 1), fx(538, 100));
@@ -54,4 +71,7 @@ void make_level()
 	walls[11] = make_thin_wall(fx(-3, 1), fx(82, 10), fx(-3, 1), fx(80, 10), 2, fx(2, 10), fx(4, 10));
 	walls[12] = make_thin_wall(fx(3, 1), fx(82, 10), fx(-3, 1), fx(82, 10), 2, fx(0, 1), fx(6, 1));
 	walls[13] = make_thin_wall(fx(3, 1), fx(80, 10), fx(3, 1), fx(82, 10), 2, fx(2, 10), fx(4, 10));
+
+	sprites[0] = add_sprite(2, 5, 0);
+	sprites[1] = add_sprite(2, 7, 1);
 }

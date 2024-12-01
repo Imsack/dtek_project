@@ -54,16 +54,16 @@ void draw_walls(volatile char* vga_buffer, struct column* wall_data)
 
 			unsigned int y = ((start_y - min_y) * texture_delta >> fractional_bits) * texel_height + texel_height + (min_y << fractional_bits);
 
-			unsigned int next_y = y >> fractional_bits;
-
 			while (1)
 			{
+				unsigned int next_y = y >> fractional_bits;
+
 				if (next_y > end_y)
 				{
 					next_y = end_y;
 				}
 
-				unsigned char texture_color = texture[texture_y >> fractional_bits];
+				unsigned char texture_color = textures[texture_y >> fractional_bits];
 
 				for (; (unsigned int)screen_ptr <= start_address + next_y * WIDTH;)
 				{
@@ -80,8 +80,6 @@ void draw_walls(volatile char* vga_buffer, struct column* wall_data)
 				}
 
 				y += texel_height;
-
-				next_y = y >> fractional_bits;
 			}
 
 
@@ -95,7 +93,130 @@ void draw_walls(volatile char* vga_buffer, struct column* wall_data)
 	}
 }
 
-void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
+void draw_sprites(unsigned char* vga_buffer, struct column* wall_data, struct player player, struct sprite* sprites, fixed z_near)
+{
+	fixed cos = cos_degrees(player.angle);
+	fixed sin = -sin_degrees(player.angle);
+
+	struct sprite transformed_sprites[SPRITE_COUNT];
+
+	for (int i = 0; i < SPRITE_COUNT; ++i)
+	{
+		transformed_sprites[i].texture_index = sprites[i].texture_index;
+
+		fixed sprite_z = sprites[i].z - player.z;
+		fixed sprite_x = sprites[i].x - player.x;
+
+		transformed_sprites[i].x = fx_mul(sprite_x, cos) - fx_mul(sprite_z, sin);
+		transformed_sprites[i].z = fx_mul(sprite_x, sin) + fx_mul(sprite_z, cos);
+	}
+
+	// Bubble sort transformed_sprites by transformed_z
+	for (int i = 0; i < SPRITE_COUNT - 1; ++i)
+	{
+		for (int j = 0; j < SPRITE_COUNT - 1 - i; ++j)
+		{
+			if (transformed_sprites[j].z < transformed_sprites[j + 1].z)
+			{
+				// Swap sprites[j] and sprites[j + 1]
+				struct sprite temp = transformed_sprites[j];
+				transformed_sprites[j] = transformed_sprites[j + 1];
+				transformed_sprites[j + 1] = temp;
+			}
+		}
+	}
+
+	for (int i = 0; i < SPRITE_COUNT; ++i)
+	{
+		struct sprite sprite = transformed_sprites[i];
+
+		// Rotate sprite
+		fixed transformed_x = sprite.x;
+		fixed transformed_z = sprite.z;
+
+		if (transformed_z <= z_near) continue; // Skip sprites behind the player
+
+		// Project sprite onto the screen
+		fixed height = fx_div((fixed)WIDTH << FRACTIONAL_BITS, transformed_z);
+		int sprite_screen_x = fx_to_i(fx_div(transformed_x, transformed_z) * (WIDTH / 2)) + (WIDTH / 2);
+		int sprite_size = fx_to_i(height); // Unified size calculation
+		int sprite_half_size = sprite_size / 2;
+
+		int sprite_min_y = (HEIGHT / 2) - fx_to_i(sprite_half_size * player.y);
+		int sprite_max_y = sprite_min_y + sprite_size;
+		int sprite_min_x = sprite_screen_x - sprite_half_size;
+		int sprite_max_x = sprite_min_x + sprite_size;
+
+		// Clip to screen bounds
+		int sprite_start_y = sprite_min_y < 0 ? 0 : sprite_min_y;
+		int sprite_end_y = sprite_max_y >= HEIGHT ? HEIGHT - 1 : sprite_max_y;
+		int sprite_start_x = sprite_min_x < 0 ? 0 : sprite_min_x;
+		int sprite_end_x = sprite_max_x >= WIDTH ? WIDTH : sprite_max_x;
+
+		const int fractional_bits = 18;
+
+		// Precompute texture step for efficient rendering
+		int tex_step = (SPRITE_WIDTH << fractional_bits) / (sprite_max_y - sprite_min_y);
+
+		int tex_x = ((sprite_start_x - sprite_min_x) << fractional_bits) / (sprite_max_x - sprite_min_x) * SPRITE_WIDTH;
+
+		// Render sprite_data to vga_buffer
+		for (int x = sprite_start_x; x < sprite_end_x; ++x)
+		{
+			volatile char* screen_ptr = vga_buffer + sprite_start_y * WIDTH + x;
+			unsigned int start_address = vga_buffer + x;
+
+			if (transformed_z < wall_data[x].z)
+			{ // Check depth
+				int tex_offset = ((tex_x >> fractional_bits) * SPRITE_WIDTH + (sprite.texture_index * SPRITE_WIDTH * SPRITE_WIDTH)) << fractional_bits;
+				int texel_height = ((sprite_max_y - sprite_min_y) << fractional_bits) / SPRITE_WIDTH;
+				int tex_y = (sprite_start_y - sprite_min_y) * tex_step + tex_offset;
+				int y = ((sprite_start_y - sprite_min_y) * tex_step >> fractional_bits) * texel_height + texel_height + (sprite_min_y << fractional_bits);
+
+				while (1)
+				{
+					int next_y = y >> fractional_bits;
+
+					if (next_y > sprite_end_y)
+						next_y = sprite_end_y;
+
+					unsigned char tex_pixel = sprite_textures[tex_y >> fractional_bits];
+					if (tex_pixel != 0)
+					{
+						for (; (unsigned int)screen_ptr <= start_address + next_y * WIDTH;)
+						{
+							*screen_ptr = tex_pixel;
+
+							tex_y += tex_step;
+
+							screen_ptr += WIDTH;
+						}
+					}
+					else
+					{
+						for (; (unsigned int)screen_ptr <= start_address + next_y * WIDTH;)
+						{
+							tex_y += tex_step;
+
+							screen_ptr += WIDTH;
+						}
+					}
+
+					if (next_y >= sprite_end_y)
+					{
+						break;
+					}
+
+					y += texel_height;
+				}
+			}
+
+			tex_x += tex_step;
+		}
+	}
+}
+
+void render(unsigned char* vga_buffer, struct player player, struct wall* walls, struct sprite* sprites)
 {
 	struct column wall_data[WIDTH];
 
@@ -213,4 +334,6 @@ void render(unsigned char* vga_buffer, struct player player, struct wall* walls)
 	}
 	
 	draw_walls(vga_buffer, wall_data);
+
+	draw_sprites(vga_buffer, wall_data, player, sprites, z_near);
 }
