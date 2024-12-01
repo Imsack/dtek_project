@@ -17,7 +17,7 @@ struct column
 	int texture_offset;
 };
 
-void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
+void draw_walls(volatile char* vga_buffer, struct column* wall_data)
 {
 	const unsigned int fractional_bits = 18;
 
@@ -32,7 +32,7 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 			int end_y = max_y >= HEIGHT ? HEIGHT : max_y;
 
 
-			unsigned char* screen_ptr = vga_buffer + x;
+			volatile char* screen_ptr = vga_buffer + x;
 
 			unsigned int start_address = screen_ptr;
 
@@ -44,35 +44,44 @@ void draw_walls(unsigned char* vga_buffer, struct column* wall_data)
 			}
 
 
-			unsigned int texture_offset = wall_data[x].texture_offset * (TEXTURE_WIDTH << fractional_bits);
-
 			unsigned int texture_delta = (TEXTURE_WIDTH << fractional_bits) / (max_y - min_y);
+
+			unsigned int texture_offset = wall_data[x].texture_offset * (TEXTURE_WIDTH << fractional_bits);
 
 			unsigned int texture_y = (start_y - min_y) * texture_delta + texture_offset;
 
-			for (; (unsigned int)screen_ptr < start_address + (end_y - (end_y - start_y) % 4) * WIDTH;)
+			unsigned int texel_height = ((max_y - min_y) << fractional_bits) / TEXTURE_WIDTH;
+
+			unsigned int y = ((start_y - min_y) * texture_delta >> fractional_bits) * texel_height + texel_height + (min_y << fractional_bits);
+
+			unsigned int next_y = y >> fractional_bits;
+
+			while (1)
 			{
-				*screen_ptr = texture[texture_y >> fractional_bits];
-				texture_y += texture_delta;
+				if (next_y > end_y)
+				{
+					next_y = end_y;
+				}
 
-				*(screen_ptr + WIDTH) = texture[texture_y >> fractional_bits];
-				texture_y += texture_delta;
+				unsigned char texture_color = texture[texture_y >> fractional_bits];
 
-				*(screen_ptr + WIDTH * 2) = texture[texture_y >> fractional_bits];
-				texture_y += texture_delta;
+				for (; (unsigned int)screen_ptr <= start_address + next_y * WIDTH;)
+				{
+					*screen_ptr = texture_color;
 
-				*(screen_ptr + WIDTH * 3) = texture[texture_y >> fractional_bits];
-				texture_y += texture_delta;
+					texture_y += texture_delta;
 
-				screen_ptr += WIDTH * 4;
-			}
+					screen_ptr += WIDTH;
+				}
 
-			for (; (unsigned int)screen_ptr <= start_address + end_y * WIDTH;)
-			{
-				*screen_ptr = texture[texture_y >> fractional_bits];
-				texture_y += texture_delta;
+				if (next_y >= end_y)
+				{
+					break;
+				}
 
-				screen_ptr += WIDTH;
+				y += texel_height;
+
+				next_y = y >> fractional_bits;
 			}
 
 
